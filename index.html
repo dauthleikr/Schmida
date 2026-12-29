@@ -19,6 +19,7 @@
   <link rel="icon" type="image/png" href="assets/icon4_tiny.png" data-site-icon>
   <link rel="apple-touch-icon" href="assets/icon4_tiny.png" data-site-icon>
   <link rel="stylesheet" href="fonts.css">
+  <link rel="expect" href="#content-sections" blocking="render">
   <title>Carina Schmida | Psychotherapie Wien</title>
   <script type="application/ld+json" data-local-business-schema>
     {
@@ -584,7 +585,8 @@
       <div class="hero-ribbon"></div>
     </section>
     <script>
-      // Sizes the hero before anything below it is painted. Further down, the page would visibly jump while loading.
+      // Sizes the hero before the first paint; otherwise the page would visibly jump while loading.
+      // That is why it stands here and why <link rel="expect"> in the head makes the browser wait for it.
       (() => {
         const hero = document.querySelector('.hero');
         const image = document.querySelector('.hero-image');
