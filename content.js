@@ -264,7 +264,7 @@ window.practiceContent = {
           },
           {
             "title": "Verschwiegenheit",
-            "text": "Gemäß §44 des Psychotherapiegesetzes (BGBl. I Nr. 49/2024) bin ich zur Verschwiegenheit über alle Therapieinhalte gegenüber Dritten verpflichtet."
+            "text": "Gemäß §45 des Psychotherapiegesetzes (BGBl. I Nr. 49/2024) bin ich zur Verschwiegenheit über alle Therapieinhalte gegenüber Dritten verpflichtet."
           }
         ],
         "note": ""
