@@ -10,8 +10,8 @@
   <link rel="apple-touch-icon" href="assets/icon4_tiny.png" data-site-icon>
   <link rel="stylesheet" href="fonts.css">
   <title>Datenschutzerklärung</title>
-  <script src="content-model.js"></script>
-  <script src="content.js"></script>
+  <script data-render src="content-model.js"></script>
+  <script data-render src="content.js"></script>
   <style>
     :root {
       --wine-950:#291117;
@@ -99,7 +99,7 @@
       <nav class="footer-links" aria-label="Seitennavigation"><a href="index.html" data-home-link>Zur Startseite</a><a href="impressum.html" data-impressum-link>Impressum</a></nav>
     </footer>
   </div>
-  <script>
+  <script data-render>
     (() => {
       const content = window.practiceContentModel.normalize(window.practiceContent);
       const privacy = content.privacy;

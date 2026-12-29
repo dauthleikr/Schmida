@@ -65,8 +65,8 @@
       "hasMap": "https://maps.app.goo.gl/KBTCqJBim6ZuFhDj9"
     }
   </script>
-  <script src="content-model.js"></script>
-  <script src="content.js"></script>
+  <script data-render src="content-model.js"></script>
+  <script data-render src="content.js"></script>
   <style>
     :root {
       --wine-950:#291117;
@@ -200,7 +200,7 @@
     .office-art { position:absolute; right:10%; bottom:0; left:10%; height:70%; border:14px solid rgba(255,255,255,.63); border-bottom:0; }
     .office-art::before { position:absolute; bottom:0; left:12%; width:46%; height:72%; border-radius:90px 90px 0 0; background:rgba(245,235,229,.85); box-shadow:150px 21px 0 -25px rgba(77,35,40,.67); content:""; }
     .office-art::after { position:absolute; right:-8%; bottom:30%; width:52%; height:8px; background:rgba(75,36,43,.62); box-shadow:0 72px 0 rgba(75,36,43,.62); content:""; }
-    .section-image { display:block; width:100%; min-height:430px; max-height:620px; object-fit:cover; object-position:var(--section-image-position,center center); }
+    .section-image { display:block; width:100%; height:auto; min-height:430px; max-height:620px; object-fit:cover; object-position:var(--section-image-position,center center); }
     .image-caption { position:absolute; z-index:1; right:18px; bottom:15px; margin:0; color:#fff!important; font-size:.67rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
 
     .wide-image-copy { width:100%; max-width:none; margin-bottom:clamp(36px,4.5vw,54px); }
@@ -583,10 +583,58 @@
       </div>
       <div class="hero-ribbon"></div>
     </section>
+    <script>
+      // Sizes the hero before anything below it is painted. Further down, the page would visibly jump while loading.
+      (() => {
+        const hero = document.querySelector('.hero');
+        const image = document.querySelector('.hero-image');
+        const heroCopy = hero.querySelector('.hero-copy');
+        const heroInner = hero.querySelector('.hero-inner');
+        let heroLayoutFrame = 0;
+        const updateHeroCollisionLayout = () => {
+          hero.classList.remove('hero-layout-stacked');
+          hero.style.removeProperty('--hero-side-height');
+          hero.style.removeProperty('--hero-side-image-width');
+          const viewportWidth = document.documentElement.clientWidth;
+          if (viewportWidth <= 900 || hero.dataset.imageLayout !== 'landscape') {
+            hero.dataset.responsiveLayout = viewportWidth <= 900 ? 'mobile' : 'side-by-side';
+            return;
+          }
+          // The published page states the size of the photo, so the layout is settled before the photo has loaded.
+          const imageWidth = Number(image.getAttribute('width')) || image.naturalWidth;
+          const imageHeight = Number(image.getAttribute('height')) || image.naturalHeight;
+          if (!imageWidth || !imageHeight) return;
+          const imageAspect = imageWidth / imageHeight;
+          hero.style.setProperty('--hero-image-aspect',`${imageWidth} / ${imageHeight}`);
+          const textRight = heroCopy.getBoundingClientRect().right;
+          const columnGap = parseFloat(getComputedStyle(heroInner).columnGap) || 0;
+          const configuredImageWidth = Math.max(0,viewportWidth - textRight - columnGap);
+          const configuredImageHeight = configuredImageWidth / imageAspect;
+          const sideHeight = Math.max(hero.getBoundingClientRect().height,configuredImageHeight);
+          const sideImageWidth = sideHeight * imageAspect;
+          const imageLeft = viewportWidth - sideImageWidth;
+          const shouldStack = imageLeft < textRight + 24;
+          hero.classList.toggle('hero-layout-stacked',shouldStack);
+          hero.dataset.responsiveLayout = shouldStack ? 'stacked' : 'side-by-side';
+          if (!shouldStack) {
+            hero.style.setProperty('--hero-side-height',`${sideHeight}px`);
+            hero.style.setProperty('--hero-side-image-width',`${sideImageWidth}px`);
+          }
+        };
+        const scheduleHeroCollisionLayout = () => {
+          cancelAnimationFrame(heroLayoutFrame);
+          heroLayoutFrame = requestAnimationFrame(updateHeroCollisionLayout);
+        };
+        image.addEventListener('load',scheduleHeroCollisionLayout);
+        window.addEventListener('resize',scheduleHeroCollisionLayout,{ passive:true });
+        scheduleHeroCollisionLayout();
+      })();
+    </script>
     <div class="content-sections" id="content-sections"></div>
   </main>
   <div class="footer-band"><footer class="page site-footer"><span data-footer-copyright></span><nav class="footer-links" aria-label="Footer-Navigation"><a href="impressum.html" data-impressum-link>Impressum</a><a href="datenschutz.html" data-privacy-link>Datenschutz</a><span data-footer-custom-links hidden></span></nav></footer></div>
-  <script>
+  <script data-render>
+    // Scripts marked data-render fill the page from content.js. scripts/publish.js runs them once and leaves them out of the published page.
     (() => {
       let source = window.practiceContent;
       const searchParams = new URLSearchParams(location.search);
@@ -731,48 +779,13 @@
       hero.style.setProperty('--hero-mobile-image-position',content.heroImage.mobilePosition);
       hero.style.setProperty('--hero-blend-desktop',`${content.heroImage.blendWidthDesktop}%`);
       hero.style.setProperty('--hero-blend-mobile',`${content.heroImage.blendWidthMobile}%`);
-      const heroCopy = hero.querySelector('.hero-copy');
-      const heroInner = hero.querySelector('.hero-inner');
-      let heroLayoutFrame = 0;
-      const updateHeroCollisionLayout = () => {
-        hero.classList.remove('hero-layout-stacked');
-        hero.style.removeProperty('--hero-side-height');
-        hero.style.removeProperty('--hero-side-image-width');
-        const viewportWidth = document.documentElement.clientWidth;
-        if (viewportWidth <= 900 || hero.dataset.imageLayout !== 'landscape') {
-          hero.dataset.responsiveLayout = viewportWidth <= 900 ? 'mobile' : 'side-by-side';
-          return;
-        }
-        if (!image.naturalWidth || !image.naturalHeight) return;
-        const imageAspect = image.naturalWidth / image.naturalHeight;
-        hero.style.setProperty('--hero-image-aspect',`${image.naturalWidth} / ${image.naturalHeight}`);
-        const textRight = heroCopy.getBoundingClientRect().right;
-        const columnGap = parseFloat(getComputedStyle(heroInner).columnGap) || 0;
-        const configuredImageWidth = Math.max(0,viewportWidth - textRight - columnGap);
-        const configuredImageHeight = configuredImageWidth / imageAspect;
-        const sideHeight = Math.max(hero.getBoundingClientRect().height,configuredImageHeight);
-        const sideImageWidth = sideHeight * imageAspect;
-        const imageLeft = viewportWidth - sideImageWidth;
-        const shouldStack = imageLeft < textRight + 24;
-        hero.classList.toggle('hero-layout-stacked',shouldStack);
-        hero.dataset.responsiveLayout = shouldStack ? 'stacked' : 'side-by-side';
-        if (!shouldStack) {
-          hero.style.setProperty('--hero-side-height',`${sideHeight}px`);
-          hero.style.setProperty('--hero-side-image-width',`${sideImageWidth}px`);
-        }
-      };
-      const scheduleHeroCollisionLayout = () => {
-        cancelAnimationFrame(heroLayoutFrame);
-        heroLayoutFrame = requestAnimationFrame(updateHeroCollisionLayout);
-      };
-      image.addEventListener('load',scheduleHeroCollisionLayout);
-      window.addEventListener('resize',scheduleHeroCollisionLayout,{ passive:true });
+      image.sizes = content.heroImage.layout === 'background' ? '100vw' : '(max-width: 1180px) 100vw, 60vw';
       image.src = content.heroImage.src;
       image.alt = content.heroImage.alt || `Porträt von ${content.practitionerName}`;
-      scheduleHeroCollisionLayout();
     })();
   </script>
-  <script src="section-layout.js"></script>
+  <script data-render src="section-layout.js"></script>
+  <script src="site-behavior.js"></script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "758ef8a100e843e48eba0e219725cffd"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
