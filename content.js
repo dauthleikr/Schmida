@@ -6,7 +6,7 @@ window.practiceContent = {
   "practiceName": "Carina Schmida, BA.pth.",
   "practitionerName": "Carina Schmida",
   "seo": {
-    "browserTitle": "Carina Schmida | Psychotherapie Wien",
+    "browserTitle": "Carina Schmida | Psychotherapie 1070 Wien",
     "searchTitle": "Psychotherapie & Verhaltenstherapie in 1070 Wien | Carina Schmida",
     "description": "Psychotherapie und Verhaltenstherapie für Erwachsene bei Carina Schmida in 1070 Wien (7. Bezirk), in der Praxisgemeinschaft Apädo.",
     "siteUrl": "https://schmida-psychotherapie.at/"
@@ -19,7 +19,7 @@ window.practiceContent = {
   "hero": {
     "eyebrow": "Psychotherapeutin in Fachausbildung unter Lehrsupervision",
     "title": "Gefühle annehmen.\nGedanken ordnen.\nLeben gestalten.",
-    "sentence": "",
+    "sentence": "Verhaltenstherapie für Erwachsene in Wien-Neubau",
     "contactButton": "Erstgespräch vereinbaren",
     "availabilityHint": "Plätze verfügbar!",
     "titleSize": 54,
