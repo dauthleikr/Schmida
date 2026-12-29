@@ -76,6 +76,18 @@ test('published page keeps its interactive parts', async ({ page }) => {
   await expect(page).toHaveURL(/#kontakt$/);
   await expect(page.locator('.menu-toggle')).toHaveAttribute('aria-expanded','false');
 
+  // The menu link scrolls smoothly; a click during the movement can miss its target.
+  await page.evaluate(() => new Promise<void>((done) => {
+    let last = -1;
+    let still = 0;
+    const step = () => {
+      still = scrollY === last ? still + 1 : 0;
+      last = scrollY;
+      if (still > 20) done();
+      else requestAnimationFrame(step);
+    };
+    step();
+  }));
   await page.getByRole('tab',{ name:'Ausbildung' }).click();
   await expect(page.locator('[data-timeline-view="secondary"]')).toBeVisible();
   await expect(page.locator('[data-timeline-view="primary"]')).toBeHidden();
